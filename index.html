@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级任务上交顺序统计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: #f7f9fc;
+            padding: 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .title {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .info {
+            text-align: center;
+            color: #555;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .student-card {
+            background: white;
+            padding: 14px 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1rem;
+            color: #333;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .student-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .student-card.done {
+            background: #48bb78;
+            color: white;
+            animation: doneAni 0.5s ease;
+        }
+
+        @keyframes doneAni {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .rank {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffdf00;
+            display: none;
+        }
+
+        .reset {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+            font-size: 12px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            color: white;
+            display: none;
+            cursor: pointer;
+        }
+
+        .student-card.done .rank,
+        .student-card.done .reset {
+            display: block;
+        }
+
+        .reset-all {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .reset-all button {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">班级任务上交顺序</h1>
+    <p class="info">💡 点击名字 = 完成上交，自动按点击顺序排名 | 点右上角×可取消上交状态</p>
+
+    <div class="student-grid" id="grid"></div>
+
+    <div class="reset-all">
+        <button onclick="resetAll()">🔄 全部重置</button>
+    </div>
+
+    <script>
+        // 已更新为你最新的名单
+        const students = [
+            "蔡安淇","蔡雨珊","陈以诺","陈昱斌","陈梓丹",
+            "程景妍","杜若凌","樊思茵","范梓朗","范梓瑜",
+            "方烁","方煜文","何翰懿","黄艺博","简朗庭",
+            "邝心冉","兰砚溪","李承佑","栗翌诚","林听心",
+            "林彦珩","刘隽竹","刘谦牧","刘书萌","刘元琛",
+            "龙泽铭","骆皓洋","欧阳婧潼","彭珈琪","汪诗妍",
+            "王予瑶","王粤之","温芯瑜","许博衍","曾昱皓",
+            "郑子宁","钟楷霖","朱晨希","朱晨馨","卓雨萱",
+            "黄伊萌","周海铭"
+        ];
+
+        const grid = document.getElementById("grid");
+        let submitOrder = [];
+
+        // 生成卡片
+        students.forEach((name, idx) => {
+            const card = document.createElement("div");
+            card.className = "student-card";
+            card.dataset.index = idx;
+            card.innerHTML = `
+                <div class="rank" id="r-${idx}"></div>
+                ${name}
+                <div class="reset" onclick="cancelSubmit(event, ${idx})">×</div>
+            `;
+            card.onclick = () => addSubmit(idx);
+            grid.appendChild(card);
+        });
+
+        // 提交
+        function addSubmit(idx) {
+            if (submitOrder.includes(idx)) return;
+            submitOrder.push(idx);
+            updateAll();
+        }
+
+        // 取消提交
+        function cancelSubmit(e, idx) {
+            e.stopPropagation();
+            const i = submitOrder.indexOf(idx);
+            if (i > -1) submitOrder.splice(i, 1);
+            updateAll();
+        }
+
+        // 更新所有状态
+        function updateAll() {
+            document.querySelectorAll(".student-card").forEach(c => {
+                c.classList.remove("done");
+                c.querySelector(".rank").innerText = "";
+            });
+
+            submitOrder.forEach((stuIdx, i) => {
+                const c = document.querySelector(`.student-card[data-index="${stuIdx}"]`);
+                c.classList.add("done");
+                c.querySelector(".rank").innerText = `第${i+1}个`;
+            });
+        }
+
+        // 全部重置
+        function resetAll() {
+            if (!confirm("确定清空所有上交记录？")) return;
+            submitOrder = [];
+            updateAll();
+        }
+    </script>
+</body>
+</html>
